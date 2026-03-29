@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Analog/Digital Clock</title>
+    <style>
+        /* This creates the round clock face */
+        #analog-clock {
+            width: 200px;
+            height: 200px;
+            border: 4px solid black;
+            border-radius: 50%; /* Makes it a circle */
+            position: relative; /* Allows hands to be placed inside */
+            display: none;      /* Hidden at the start */
+        }
+
+        /* This is the base style for all hands */
+        .hand {
+            position: absolute;
+            bottom: 50%;      /* Starts from the center */
+            left: 50%;        /* Starts from the center */
+            background: black;
+            transform-origin: bottom; /* Rotates from the bottom of the line */
+        }
+    </style>
+</head>
+<body onload="start_clock()">
+
+    <h2 id="title">Digital Clock</h2>
+
+    <div id="digital-view">
+        <h1 id="clock-text">00:00:00</h1>
+    </div>
+
+    <div id="analog-clock">
+        <div id="hour" class="hand" style="width: 6px; height: 50px; margin-left: -3px;"></div>
+        <div id="minute" class="hand" style="width: 4px; height: 70px; margin-left: -2px;"></div>
+        <div id="second" class="hand" style="width: 2px; height: 90px; margin-left: -1px; background: red;"></div>
+    </div>
+
+    <br>
+    <button onclick="convert()" id="btn">Switch to Analog</button>
+
+    <script>
+        var isDigital = true; // A simple variable to track which clock to show
+
+        function start_clock() {
+            var now = new Date(); // Get current time
+            var h = now.getHours();
+            var m = now.getMinutes();
+            var s = now.getSeconds();
+
+            // --- DIGITAL LOGIC ---
+            document.getElementById('clock-text').innerHTML = h + ":" + m + ":" + s;
+
+            // --- ANALOG LOGIC (The Math) ---
+            // 360 degrees in a circle / 60 seconds = 6 degrees per second
+            var s_deg = s * 6; 
+            // 360 degrees / 60 minutes = 6 degrees per minute
+            var m_deg = m * 6;
+            // 360 degrees / 12 hours = 30 degrees per hour
+            var h_deg = (h % 12) * 30 + (m / 2); 
+
+            // Rotate the hands using CSS transform
+            document.getElementById('second').style.transform = "rotate(" + s_deg + "deg)";
+            document.getElementById('minute').style.transform = "rotate(" + m_deg + "deg)";
+            document.getElementById('hour').style.transform = "rotate(" + h_deg + "deg)";
+
+            // Repeat this function every 1 second
+            setTimeout(start_clock, 1000);
+        }
+
+        function convert() {
+            var dig = document.getElementById('digital-view');
+            var ana = document.getElementById('analog-clock');
+            var btn = document.getElementById('btn');
+            var title = document.getElementById('title');
+
+            if (isDigital) {
+                dig.style.display = "none";  // Hide Digital
+                ana.style.display = "block"; // Show Analog
+                btn.innerHTML = "Switch to Digital";
+                title.innerHTML = "Analog Clock";
+                isDigital = false;           // Update our tracker
+            } else {
+                dig.style.display = "block"; // Show Digital
+                ana.style.display = "none";  // Hide Analog
+                btn.innerHTML = "Switch to Analog";
+                title.innerHTML = "Digital Clock";
+                isDigital = true;            // Update our tracker
+            }
+        }
+    </script>
+</body>
+</html>
